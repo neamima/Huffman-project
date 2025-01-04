@@ -4,7 +4,6 @@
 #include "../include/huffman.h"
 #include "../include/bt.h"
 
-int freq[256]={0};
 char *code[256]={NULL};
 
 
@@ -110,3 +109,32 @@ void printcode(char *code[]){
     }
 }
 
+char **codeCharFile(char *fileName){
+    int freq[256]={0};
+    char codechar[20];
+    
+    FILE *file=fopen(fileName,"r");
+    if(!file){
+        printf("ERROR");
+        return NULL;
+    }
+    fseek(file,0L,SEEK_END);
+    size_t file_size = ftell(file);
+    fseek(file,0L,SEEK_SET);
+    char *text=(char*)malloc(file_size);
+    char charac=fgetc(file);
+    for(int i=0;i<file_size;i++){
+        text[i]=charac;
+        charac = fgetc(file);
+    }
+    fclose(file);
+
+    updateCount(freq,text,file_size);
+    queue *root=createQueue(freq);
+    bt *root2=createTree(root);
+
+
+
+    updatecode(root2,code,codechar,0);
+    return code;
+}

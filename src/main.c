@@ -6,19 +6,12 @@
 
 
 int main(){
-    char text[]="Je m'apelle amine mahraoui, je test une compression en utilisant huffman.";
-    char temp[100];
     
+    char *fileName="C:\\Users\\amine\\OneDrive\\Bureau\\test\\test.txt";
 
 
-    updateCount(freq,text,sizeof(text));
-    queue *root=createQueue(freq);
-    printqueue(root);
-    printf("\n\n\n");
-    bt *root2=createTree(root);
-    updatecode(root2,code,temp,0);
+    codeCharFile(fileName);
     printcode(code);
-    printf("\n\n\n");
-    
+
     return 0;
 }
