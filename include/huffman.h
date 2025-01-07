@@ -21,7 +21,9 @@ queue *deleteEleQueue(queue *root,char data);
 bt *createTree(queue *root);
 void updatecode(bt *root,char *code[],char *codechar, int length);
 void printcode(char *code[]);
-char **codeCharFile(char *fileName);
+char *codeCharFile(char *fileName);
+char *compress(char *text,char **code);
+void writecompress(char *compresstext,char *wfile)
 
 
 #endif // HUFFMAN_H

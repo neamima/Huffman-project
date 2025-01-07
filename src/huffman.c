@@ -83,7 +83,14 @@ bt *createTree(queue *root){
     return createTree(root);
 }
 
-
+size_t sizequeue(queue *root){
+    size_t size=0;
+    while(root){
+        size+=sizeof(int)+sizeof(char);
+        root=root->nxt;
+    }
+    return size;
+}
 
 
 void updatecode(bt *root,char *code[],char *codechar, int length){
@@ -109,32 +116,74 @@ void printcode(char *code[]){
     }
 }
 
-char **codeCharFile(char *fileName){
-    int freq[256]={0};
-    char codechar[20];
-    
-    FILE *file=fopen(fileName,"r");
-    if(!file){
+char *readfile(char *fileName){
+    FILE *rfile=fopen(fileName,"r");
+    if(!rfile){
         printf("ERROR");
         return NULL;
     }
-    fseek(file,0L,SEEK_END);
-    size_t file_size = ftell(file);
-    fseek(file,0L,SEEK_SET);
+    fseek(rfile,0L,SEEK_END);
+    size_t file_size = ftell(rfile);
+    fseek(rfile,0L,SEEK_SET);
     char *text=(char*)malloc(file_size);
-    char charac=fgetc(file);
+    char charac=fgetc(rfile);
     for(int i=0;i<file_size;i++){
         text[i]=charac;
-        charac = fgetc(file);
+        charac = fgetc(rfile);
     }
-    fclose(file);
+    text[file_size]='\0';
+    fclose(rfile);
+    return text;
+}
+
+char *codeCharFile(char *rfile,char *wfile){
+    int freq[256]={0};
+    char codechar[20];
+    
+    char *text=readfile(rfile);
+    int file_size=strlen(text);
 
     updateCount(freq,text,file_size);
     queue *root=createQueue(freq);
+    queue *temp =root;
+    size_t size=sizequeue(temp);
+    
+
+    FILE *wfile = fopen(wfile,"wb");
+
+    fwrite(&size,sizeof(int),1,wfile);
+
+    while(temp){
+        fwrite(&temp->pointer->data,sizeof(char),1,wfile);
+        fwrite(&temp->pointer->frequency,sizeof(int),1,wfile);
+        temp=temp->nxt;
+    }
+
+    fclose(wfile);
+
+
     bt *root2=createTree(root);
-
-
-
     updatecode(root2,code,codechar,0);
-    return code;
+
+    
+    return text;
+}
+
+char *compress(char *text,char **code){
+    int size=strlen(text);
+    char *comptext=(char*)malloc(8*size);
+    char charac=text[0];
+    int i=1;
+    while(code[charac] != NULL){
+        strcat(comptext,code[charac]);
+        i++;
+        charac=text[i];
+    }
+
+
+    return comptext;
+}
+
+void writecompress(char *compresstext,char *wfile){
+    
 }
