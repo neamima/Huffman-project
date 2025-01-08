@@ -24,6 +24,9 @@ void printcode(char *code[]);
 char *codeCharFile(FILE *rfile, FILE *wfile);
 char *compress(char *text,char **code);
 void writecompress(char *compresstext,FILE *wfile);
-
+queue *extractqueue(FILE *rfile);
+char *extractcompresstext(FILE *rfile);
+char *decompresstext(char *comptext,bt *root);
+void decompress(FILE *rfile,FILE *wfile);
 
 #endif // HUFFMAN_H

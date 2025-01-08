@@ -86,7 +86,7 @@ bt *createTree(queue *root){
 size_t sizequeue(queue *root){
     size_t size=0;
     while(root){
-        size+=sizeof(int)+sizeof(char);
+        size++;
         root=root->nxt;
     }
     return size;
@@ -204,4 +204,77 @@ void writecompress(char *compresstext,FILE *wfile){
         byte=0b0;
     }
 
+}
+
+
+
+queue *extractqueue(FILE *rfile){
+    int size,i,frequency;
+    char data;
+    
+    fread(&size,sizeof(int),1,rfile);
+    fread(&data,sizeof(char),1,rfile);
+    fread(&frequency,sizeof(int),1,rfile);
+    queue *root=createEleQueue(data,frequency,NULL,NULL);
+    queue *temp=root;
+    for(i=0;i<size-1;i++){
+        fread(&data,sizeof(char),1,rfile);
+        fread(&frequency,sizeof(int),1,rfile);
+        queue *ele =createEleQueue(data,frequency,NULL,NULL);
+        temp->nxt=ele;
+        temp=temp->nxt;
+    }
+    return root;
+}
+char *extractcompresstext(FILE *rfile){
+    int size,byte=0,mask=128,i,j;
+    fread(&size,sizeof(int),1,rfile);
+    //printf("%d    ",size);
+    char *text=(char*)malloc(8*size);
+    memset(text, 0, 8 * size);
+    for(i=0;i<(size/8);i++){
+        fread(&byte,1,1,rfile);
+        for (j=0;j<8;j++){
+            if(byte&mask){
+                text[i*8+j]='1';
+            }else{
+                text[i*8+j]='0';
+            }
+            byte = byte << 1;
+        }
+    }
+    text[size]='\0';
+    return text;
+}
+
+char *decompresstext(char *comptext,bt *root){
+    bt *temp=root;
+    char *text=(char*)malloc(8*strlen(comptext));
+    memset(text, 0, 8 * strlen(comptext));
+    int i=0,j=0;
+    while(comptext[i]!='\0'){
+        while(temp->left && temp->right){
+            //printf("%c",comptext[i]);
+            if(comptext[i]=='0'){
+                temp=temp->left;
+            }else {
+                temp=temp->right;
+            }
+            i++;
+        }
+        text[j]=temp->data;
+        j++;
+        temp=root;
+    }
+    
+    return text;
+}
+
+void decompress(FILE *rfile,FILE *wfile){
+    queue *root=extractqueue(rfile);
+    bt *root2=createTree(root);
+    char *comptext=extractcompresstext(rfile);
+    //printf("%s",comptext);
+    char *text=decompresstext(comptext,root2);
+    fputs(text,wfile);
 }

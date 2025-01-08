@@ -8,7 +8,7 @@
 
 int main(){
     
-    char *fileName="C:\\Users\\amine\\OneDrive\\Bureau\\test\\test.txt";
+    char *fileName="test.txt";
 
     FILE *rfile=fopen(fileName,"r");
     if(!rfile){
@@ -23,6 +23,7 @@ int main(){
 
     char *text=codeCharFile(rfile,wfile);
     char *comptext=compress(text,code);
+    //printf("%s",comptext);
     int size=strlen(comptext);
     writecompress(comptext,wfile);
 
@@ -31,6 +32,18 @@ int main(){
 
     fclose(rfile);
     fclose(wfile);
+
+
+    FILE *rfile2=fopen("test.dat","r");
+    FILE *wfile2=fopen("test2.txt","w");
+
+    decompress(rfile2,wfile2);
+    //queue *root=extractqueue(rfile);
+    //char *text=extractcompresstext(rfile);
+    //printf("%s",text);
+
+    fclose(rfile2);
+    fclose(wfile2);
 
     return 0;
 }
