@@ -116,8 +116,7 @@ void printcode(char *code[]){
     }
 }
 
-char *readfile(char *fileName){
-    FILE *rfile=fopen(fileName,"r");
+char *readfile(FILE *rfile){
     if(!rfile){
         printf("ERROR");
         return NULL;
@@ -132,11 +131,10 @@ char *readfile(char *fileName){
         charac = fgetc(rfile);
     }
     text[file_size]='\0';
-    fclose(rfile);
     return text;
 }
 
-char *codeCharFile(char *rfile,char *wfile){
+char *codeCharFile(FILE *rfile,FILE *wfile){
     int freq[256]={0};
     char codechar[20];
     
@@ -149,7 +147,6 @@ char *codeCharFile(char *rfile,char *wfile){
     size_t size=sizequeue(temp);
     
 
-    FILE *wfile = fopen(wfile,"wb");
 
     fwrite(&size,sizeof(int),1,wfile);
 
@@ -159,7 +156,6 @@ char *codeCharFile(char *rfile,char *wfile){
         temp=temp->nxt;
     }
 
-    fclose(wfile);
 
 
     bt *root2=createTree(root);
@@ -172,6 +168,7 @@ char *codeCharFile(char *rfile,char *wfile){
 char *compress(char *text,char **code){
     int size=strlen(text);
     char *comptext=(char*)malloc(8*size);
+    memset(comptext, 0, 8 * size);
     char charac=text[0];
     int i=1;
     while(code[charac] != NULL){
@@ -184,6 +181,27 @@ char *compress(char *text,char **code){
     return comptext;
 }
 
-void writecompress(char *compresstext,char *wfile){
-    
+void writecompress(char *compresstext,FILE *wfile){
+    int size=strlen(compresstext);
+    fwrite(&size,sizeof(int),1,wfile);
+    int rest=size%8,i,j,byte=0b0;
+    if(rest){
+        for(i=0;i<8-rest;i++){
+            compresstext[size+i]='0';
+        }
+        compresstext[size+i+1]='\0';
+    }
+    for(i=0;i<(size/8)+1;i++){
+        for(j=0;j<8;j++){
+            char bit=compresstext[i*8+j];
+            if(bit=='1'){
+                byte=(byte << 1) | 1;
+            }else if(bit=='0'){
+                byte=(byte << 1) | 0;
+            }
+        }
+        fwrite(&byte,1,1,wfile);
+        byte=0b0;
+    }
+
 }
